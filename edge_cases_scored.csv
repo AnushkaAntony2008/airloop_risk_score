@@ -1,0 +1,11 @@
+case_id,description,points,band,problems,override
+EDGE-01,"New customer, signed up last week",5,Medium,none,none
+EDGE-02,Long-time two-year customer with many tickets,4,High,none,4+ tickets in 90 days: set to High
+EDGE-03,Every optional field blank,,Review,payment method blank; tenure_months blank; support_tickets_90d blank; late_payments_12m blank; speed_test_pct blank,none
+EDGE-04,"Speed far below plan, no tickets",3,Low,none,none
+EDGE-05,"Pays cash, late every month",7,Medium,none,none
+EDGE-06,Highest possible values,11,High,none,none
+EDGE-07,Usage fell 60% in the last two months,2,Low,none,none
+EDGE-08,Perfect customer,0,Low,none,none
+EDGE-09,"Contract label typed differently: ""M2M""",13,High,contract label 'M2M' mapped to Month-to-month,none
+EDGE-10,Negative tenure from a bad import,,Review,tenure_months -3.0 outside valid range 0-240,none

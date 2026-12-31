@@ -1,0 +1,4 @@
+band,customers,churned,churn_rate_pct,share_of_all_churners_pct,share_of_customers_pct
+Low,1987,329,16.6,37.9,66.2
+Medium,826,398,48.2,45.8,27.5
+High,187,142,75.9,16.3,6.2

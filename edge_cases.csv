@@ -1,0 +1,11 @@
+case_id,description,tenure_months,contract,payment_method,support_tickets_90d,speed_test_pct,late_payments_12m
+EDGE-01,"New customer, signed up last week",0,Month-to-month,UPI AutoPay,0,92,0
+EDGE-02,Long-time two-year customer with many tickets,60,Two year,Card AutoPay,9,88,0
+EDGE-03,Every optional field blank,,Month-to-month,,,,
+EDGE-04,"Speed far below plan, no tickets",14,One year,Net banking,0,41,1
+EDGE-05,"Pays cash, late every month",8,Month-to-month,Cash,1,85,12
+EDGE-06,Highest possible values,72,Month-to-month,Cash,15,110,12
+EDGE-07,Usage fell 60% in the last two months,20,Month-to-month,UPI AutoPay,1,80,0
+EDGE-08,Perfect customer,48,Two year,UPI AutoPay,0,100,0
+EDGE-09,"Contract label typed differently: ""M2M""",5,M2M,Cash,2,66,2
+EDGE-10,Negative tenure from a bad import,-3,One year,Card AutoPay,1,90,0

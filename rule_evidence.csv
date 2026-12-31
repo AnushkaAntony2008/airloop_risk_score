@@ -1,0 +1,10 @@
+rule,n_with,rate_with,n_without,rate_without
+R1 Month-to-month,1646,37.5,1354,18.5
+R2 Tenure 6 months or less,1027,48.9,1973,18.6
+R3 Cash payment,532,41.0,2468,26.4
+R4 Late payments 1,700,33.4,2300,27.6
+R4 Late payments 2 or more,222,47.7,2778,27.5
+R4 Late payments 3 or more,58,58.6,2942,28.4
+R5 Tickets 2 or 3,405,43.0,2595,26.8
+R5 Tickets 4 or more,32,75.0,2968,28.5
+R6 Speed 70% or below,352,41.5,2648,27.3

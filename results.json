@@ -1,0 +1,351 @@
+{
+  "rules": [
+    {
+      "id": "R1",
+      "feature": "Contract",
+      "condition": "Month-to-month contract",
+      "points": 2
+    },
+    {
+      "id": "R2",
+      "feature": "Tenure",
+      "condition": "Tenure 6 months or less",
+      "points": 3
+    },
+    {
+      "id": "R3",
+      "feature": "Payment method",
+      "condition": "Pays by cash",
+      "points": 2
+    },
+    {
+      "id": "R4",
+      "feature": "Late payments (12m)",
+      "condition": "1 late payment: +1; 2: +2; 3 or more: +3",
+      "points": "1-3"
+    },
+    {
+      "id": "R5",
+      "feature": "Support tickets (90d)",
+      "condition": "2 or 3 tickets: +2; 4 or more: +4",
+      "points": "2-4"
+    },
+    {
+      "id": "R6",
+      "feature": "Speed test",
+      "condition": "Speed test 70% or below",
+      "points": 2
+    }
+  ],
+  "max_points": 16,
+  "bands": [
+    {
+      "band": "Low",
+      "from": 0,
+      "to": 4,
+      "action": "No proactive call. Keep on standard service messages and re-score monthly."
+    },
+    {
+      "band": "Medium",
+      "from": 5,
+      "to": 7,
+      "action": "Call next, highest points first, until the monthly call list reaches 300."
+    },
+    {
+      "band": "High",
+      "from": 8,
+      "to": null,
+      "action": "Call first (about 176 customers a month). Offer the retention package and fix any open service problem."
+    }
+  ],
+  "override": "4+ support tickets in 90 days sets the band to High (evidence: 75% churn, 32 customers)",
+  "overrides_applied_in_file": 11,
+  "validation": [
+    {
+      "band": "Low",
+      "customers": 1987,
+      "churned": 329,
+      "churn_rate_pct": 16.6,
+      "share_of_all_churners_pct": 37.9,
+      "share_of_customers_pct": 66.2
+    },
+    {
+      "band": "Medium",
+      "customers": 826,
+      "churned": 398,
+      "churn_rate_pct": 48.2,
+      "share_of_all_churners_pct": 45.8,
+      "share_of_customers_pct": 27.5
+    },
+    {
+      "band": "High",
+      "customers": 187,
+      "churned": 142,
+      "churn_rate_pct": 75.9,
+      "share_of_all_churners_pct": 16.3,
+      "share_of_customers_pct": 6.2
+    }
+  ],
+  "within_contract": {
+    "Month-to-month": [
+      {
+        "band": "Low",
+        "customers": 863,
+        "churned": 180,
+        "churn_rate_pct": 20.9,
+        "share_of_all_churners_pct": 29.1,
+        "share_of_customers_pct": 52.4
+      },
+      {
+        "band": "Medium",
+        "customers": 631,
+        "churned": 319,
+        "churn_rate_pct": 50.6,
+        "share_of_all_churners_pct": 51.6,
+        "share_of_customers_pct": 38.3
+      },
+      {
+        "band": "High",
+        "customers": 152,
+        "churned": 119,
+        "churn_rate_pct": 78.3,
+        "share_of_all_churners_pct": 19.3,
+        "share_of_customers_pct": 9.2
+      }
+    ],
+    "One year": [
+      {
+        "band": "Low",
+        "customers": 696,
+        "churned": 109,
+        "churn_rate_pct": 15.7,
+        "share_of_all_churners_pct": 60.6,
+        "share_of_customers_pct": 82.3
+      },
+      {
+        "band": "Medium",
+        "customers": 127,
+        "churned": 57,
+        "churn_rate_pct": 44.9,
+        "share_of_all_churners_pct": 31.7,
+        "share_of_customers_pct": 15.0
+      },
+      {
+        "band": "High",
+        "customers": 23,
+        "churned": 14,
+        "churn_rate_pct": 60.9,
+        "share_of_all_churners_pct": 7.8,
+        "share_of_customers_pct": 2.7
+      }
+    ],
+    "Two year": [
+      {
+        "band": "Low",
+        "customers": 428,
+        "churned": 40,
+        "churn_rate_pct": 9.3,
+        "share_of_all_churners_pct": 56.3,
+        "share_of_customers_pct": 84.3
+      },
+      {
+        "band": "Medium",
+        "customers": 68,
+        "churned": 22,
+        "churn_rate_pct": 32.4,
+        "share_of_all_churners_pct": 31.0,
+        "share_of_customers_pct": 13.4
+      },
+      {
+        "band": "High",
+        "customers": 12,
+        "churned": 9,
+        "churn_rate_pct": 75.0,
+        "share_of_all_churners_pct": 12.7,
+        "share_of_customers_pct": 2.4
+      }
+    ]
+  },
+  "holdout_30pct": [
+    {
+      "band": "Low",
+      "customers": 593,
+      "churned": 81,
+      "churn_rate_pct": 13.7,
+      "share_of_all_churners_pct": 31.5,
+      "share_of_customers_pct": 65.0
+    },
+    {
+      "band": "Medium",
+      "customers": 259,
+      "churned": 131,
+      "churn_rate_pct": 50.6,
+      "share_of_all_churners_pct": 51.0,
+      "share_of_customers_pct": 28.4
+    },
+    {
+      "band": "High",
+      "customers": 60,
+      "churned": 45,
+      "churn_rate_pct": 75.0,
+      "share_of_all_churners_pct": 17.5,
+      "share_of_customers_pct": 6.6
+    }
+  ],
+  "monotonic": true,
+  "segments": [
+    {
+      "segment": "Service or payment problems",
+      "definition": "2+ support tickets in 90 days, speed test 70% or below, or 2+ late payments in 12 months",
+      "customers": 834,
+      "share_of_customers_pct": 27.8,
+      "churned": 352,
+      "churn_rate_pct": 42.2,
+      "share_of_all_churners_pct": 40.5,
+      "avg_monthly_charges_inr": 796,
+      "high_value_customers": 264,
+      "action": "Fix the cause first: check the line speed and open tickets, then offer a goodwill credit or a switch to card or UPI AutoPay. Test against a control group."
+    },
+    {
+      "segment": "New monthly customers",
+      "definition": "Month-to-month, tenure 12 months or less",
+      "customers": 653,
+      "share_of_customers_pct": 21.8,
+      "churned": 279,
+      "churn_rate_pct": 42.7,
+      "share_of_all_churners_pct": 32.1,
+      "avg_monthly_charges_inr": 818,
+      "high_value_customers": 229,
+      "action": "Offer a discount for moving to a 12-month contract in the first year. Test this before rolling out."
+    },
+    {
+      "segment": "Settled monthly customers",
+      "definition": "Month-to-month, tenure over 12 months",
+      "customers": 542,
+      "share_of_customers_pct": 18.1,
+      "churned": 96,
+      "churn_rate_pct": 17.7,
+      "share_of_all_churners_pct": 11.0,
+      "avg_monthly_charges_inr": 801,
+      "high_value_customers": 182,
+      "action": "Offer a loyalty upgrade or a plan review, not a discount, to move them onto a longer contract."
+    },
+    {
+      "segment": "New committed customers",
+      "definition": "One or two year contract, tenure 12 months or less",
+      "customers": 508,
+      "share_of_customers_pct": 16.9,
+      "churned": 109,
+      "churn_rate_pct": 21.5,
+      "share_of_all_churners_pct": 12.5,
+      "avg_monthly_charges_inr": 780,
+      "high_value_customers": 155,
+      "action": "Check onboarding: installation, first bill and speed in the first months."
+    },
+    {
+      "segment": "Established committed customers",
+      "definition": "One or two year contract, tenure over 12 months",
+      "customers": 463,
+      "share_of_customers_pct": 15.4,
+      "churned": 33,
+      "churn_rate_pct": 7.1,
+      "share_of_all_churners_pct": 3.8,
+      "avg_monthly_charges_inr": 782,
+      "high_value_customers": 152,
+      "action": "Low priority. Keep standard service messages and loyalty rewards."
+    }
+  ],
+  "call_summary": {
+    "capacity": 300,
+    "high_in_list": 187,
+    "medium_in_list": 113,
+    "churners_in_list": 211,
+    "churn_rate_in_list_pct": 70.3,
+    "share_of_all_churners_reached_pct": 24.3
+  },
+  "edge_cases": [
+    {
+      "case_id": "EDGE-01",
+      "description": "New customer, signed up last week",
+      "points": 5,
+      "band": "Medium",
+      "problems": "none",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-02",
+      "description": "Long-time two-year customer with many tickets",
+      "points": 4,
+      "band": "High",
+      "problems": "none",
+      "override": "4+ tickets in 90 days: set to High"
+    },
+    {
+      "case_id": "EDGE-03",
+      "description": "Every optional field blank",
+      "points": null,
+      "band": "Review",
+      "problems": "payment method blank; tenure_months blank; support_tickets_90d blank; late_payments_12m blank; speed_test_pct blank",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-04",
+      "description": "Speed far below plan, no tickets",
+      "points": 3,
+      "band": "Low",
+      "problems": "none",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-05",
+      "description": "Pays cash, late every month",
+      "points": 7,
+      "band": "Medium",
+      "problems": "none",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-06",
+      "description": "Highest possible values",
+      "points": 11,
+      "band": "High",
+      "problems": "none",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-07",
+      "description": "Usage fell 60% in the last two months",
+      "points": 2,
+      "band": "Low",
+      "problems": "none",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-08",
+      "description": "Perfect customer",
+      "points": 0,
+      "band": "Low",
+      "problems": "none",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-09",
+      "description": "Contract label typed differently: \"M2M\"",
+      "points": 13,
+      "band": "High",
+      "problems": "contract label 'M2M' mapped to Month-to-month",
+      "override": "none"
+    },
+    {
+      "case_id": "EDGE-10",
+      "description": "Negative tenure from a bad import",
+      "points": null,
+      "band": "Review",
+      "problems": "tenure_months -3.0 outside valid range 0-240",
+      "override": "none"
+    }
+  ],
+  "total_customers": 3000,
+  "total_churners": 869,
+  "overall_churn_rate_pct": 29.0
+}

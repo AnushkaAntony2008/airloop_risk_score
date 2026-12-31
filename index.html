@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AirLoop: customer segments and a transparent churn-risk score</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6f8;--surface:#fff;--text:#1b2129;--muted:#4f5a68;--line:#d5dbe3;--churn:#B5480A;--keep:#0072B2;--neutral:#5d6878;--note:#eef3f8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1217;--surface:#171d24;--text:#e8edf2;--muted:#a3adba;--line:#2d3641;--churn:#F08A3C;--keep:#56B4E9;--neutral:#9aa5b2;--note:#1d2630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1217;--surface:#171d24;--text:#e8edf2;--muted:#a3adba;--line:#2d3641;--churn:#F08A3C;--keep:#56B4E9;--neutral:#9aa5b2;--note:#1d2630;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 6px;line-height:1.2}
+h2{font-size:1.2rem;margin:34px 0 8px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:18px 0 6px}
+p{margin:8px 0}
+.lede{color:var(--muted);margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile .k{font-size:.82rem;color:var(--muted)}
+.tile .v{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.tile .s{font-size:.8rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0;background:var(--surface)}
+th,td{text-align:left;vertical-align:top;border-top:1px solid var(--line);padding:8px 8px}
+th{color:var(--muted);font-weight:600;font-size:.82rem;border-top:none}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.ovr td{background:var(--note)}
+small{color:var(--muted)}
+.bandrow{display:grid;grid-template-columns:150px 1fr 150px;gap:12px;align-items:center;margin:10px 0}
+.bl{font-weight:600}.bl small{display:block;font-weight:400}
+.track{background:var(--line);border-radius:6px;height:30px;overflow:hidden}
+.bar{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;min-width:48px}
+.b-low{background:var(--neutral)}.b-medium{background:#9a4306}.b-high{background:var(--churn)}
+.bshare{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid currentColor}
+.c-low{color:var(--neutral)}.c-medium{color:#9a4306}.c-high{color:var(--churn)}.c-review{color:var(--keep)}
+.note{background:var(--note);border-left:4px solid var(--keep);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:.95rem}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+a{color:var(--keep)}
+.files td:first-child{font-weight:600;white-space:nowrap}
+@media (max-width:640px){.bandrow{grid-template-columns:1fr}.bshare{font-size:.85rem}}
+</style></head>
+<body><div class="wrap">
+
+<h1>Who to call first: segments and a transparent churn-risk score</h1>
+<p class="lede">AirLoop Broadband (fictional). 3,000 customers, 1 Nov 2025 to 31 Oct 2026. The retention team can make about 300 calls a month. This page explains the segments, the points-based score, how well it works on the real customers, and how it handles awkward records.</p>
+
+<div class="tiles">
+  <div class="tile"><div class="k">Customers in the file</div><div class="v">3,000</div><div class="s">869 left in the year (29.0%)</div></div>
+  <div class="tile"><div class="k">High-risk band</div><div class="v">187</div><div class="s">75.9% churned. 6.2% of customers</div></div>
+  <div class="tile"><div class="k">Low-risk band</div><div class="v">16.6%</div><div class="s">churn for 1,987 customers. Low-risk is not no-risk</div></div>
+  <div class="tile"><div class="k">300-call list</div><div class="v">211</div><div class="s">leavers reached (24.3% of all churners)</div></div>
+</div>
+
+<h2>1. Features: what the score uses and what it leaves out</h2>
+<p>Every rule uses a field that every customer has, including the ten edge-case records, so one score runs on everyone. The rules come from six signals: contract, tenure, payment method, late payments, support tickets and speed test.</p>
+<div class="note"><strong>Usage data is not in the score.</strong> Two reasons. (1) Coverage: the 240 customers who left before May 2026 have no usage rows, so usage cannot be compared fairly. (2) Timing: usage falls in the month of cancellation itself (about 126 GB against 264 GB for stayers), so a usage rule would flag only customers who have already decided to leave. Usage is still described in the notebook.</div>
+
+<h2>2. The score: six rules, points add to 16</h2>
+<p>Each rule has evidence: the churn rate with the condition against the churn rate without it. The points are set by that evidence, not by intuition.</p>
+<table><thead><tr><th>Rule</th><th>Feature</th><th>Condition</th><th class="num">Points</th><th>Churn rate, with vs without</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Contract</td><td>Month-to-month</td><td class="num">+2</td><td>37.5% with (1,646) vs 18.5% without (1,354)</td></tr>
+<tr><td>R2</td><td>Tenure</td><td>6 months or less</td><td class="num">+3</td><td>48.9% with (1,027) vs 18.6% without (1,973)</td></tr>
+<tr><td>R3</td><td>Payment method</td><td>Cash</td><td class="num">+2</td><td>41.0% with (532) vs 26.4% without (2,468)</td></tr>
+<tr><td>R4</td><td>Late payments, 12 months</td><td>1 = +1; 2 = +2; 3+ = +3</td><td class="num">+1 to +3</td><td>33.4% (1), 43.9% (2), 58.6% (3+) vs 25.5% with none</td></tr>
+<tr><td>R5</td><td>Support tickets, 90 days</td><td>2–3 = +2; 4+ = +4</td><td class="num">+2 to +4</td><td>43.0% (2–3), 75.0% (4+) vs 26.2% with 0–1</td></tr>
+<tr><td>R6</td><td>Speed test</td><td>70% or below</td><td class="num">+2</td><td>41.5% with (352) vs 27.3% without (2,648)</td></tr>
+<tr class="ovr"><td>Override</td><td>Support tickets, 90 days</td><td>4 or more tickets</td><td class="num">set High</td><td>75.0% churn (32 customers); 21 already High on points</td></tr>
+</tbody></table>
+<p>Bands: <strong>Low</strong> 0–4 points, <strong>Medium</strong> 5–7, <strong>High</strong> 8 and above. Anyone with 4 or more tickets in 90 days is High, whatever their points.</p>
+
+<h2>3. Does it work on the real customers?</h2>
+<p>Churn should rise clearly from Low to High. It does, and it does so for each contract type separately.</p>
+<div class="card">
+<div class="bandrow"><div class="bl">Low<small>1,987 customers</small></div>
+<div class="track"><div class="bar b-low" style="width:17%"><span>16.6%</span></div></div>
+<div class="bshare">37.9% of churners</div></div>
+<div class="bandrow"><div class="bl">Medium<small>826 customers</small></div>
+<div class="track"><div class="bar b-medium" style="width:48%"><span>48.2%</span></div></div>
+<div class="bshare">45.8% of churners</div></div>
+<div class="bandrow"><div class="bl">High<small>187 customers</small></div>
+<div class="track"><div class="bar b-high" style="width:76%"><span>75.9%</span></div></div>
+<div class="bshare">16.3% of churners</div></div></div>
+<table><thead><tr><th>Churn rate within each contract type</th><th class="num">Low</th><th class="num">Medium</th><th class="num">High</th></tr></thead>
+<tbody><tr><td>Month-to-month</td><td class='num'>20.9% <small>(n=863)</small></td><td class='num'>50.6% <small>(n=631)</small></td><td class='num'>78.3% <small>(n=152)</small></td></tr><tr><td>One year</td><td class='num'>15.7% <small>(n=696)</small></td><td class='num'>44.9% <small>(n=127)</small></td><td class='num'>60.9% <small>(n=23)</small></td></tr><tr><td>Two year</td><td class='num'>9.3% <small>(n=428)</small></td><td class='num'>32.4% <small>(n=68)</small></td><td class='num'>75.0% <small>(n=12)</small></td></tr></tbody></table>
+<p>Holdout check (random 30% of customers, fixed seed 42): Low 13.7%, Medium 50.6%, High 75.0%. The pattern holds.</p>
+<div class="note"><strong>How much the score catches.</strong> High is 6.2% of customers and holds 16.3% of churners. High and Medium together hold 62.1% of churners in 34% of customers. The Low band still holds 37.9% of churners, so the score ranks who to call first. It does not forecast every leaver.</div>
+<p><strong>Limits of this check.</strong> The rules were chosen on the full file, so the holdout only shows the pattern is stable. This is a snapshot: tenure for leavers is measured at cancellation, so the tenure rule partly reflects early leaving. The real test is the pilot in section 6.</p>
+
+<h2>4. Customer segments</h2>
+<p>Five plain-language segments. Each customer sits in exactly one (the first rule that matches wins).</p>
+<table><thead><tr><th>Segment</th><th class="num">Customers</th><th class="num">Churn rate</th><th class="num">Share of churners</th><th class="num">High-value*</th><th>Retention action (to be tested)</th></tr></thead>
+<tbody><tr><td><strong>Service or payment problems</strong><br><small>2+ support tickets in 90 days, speed test 70% or below, or 2+ late payments in 12 months</small></td>
+<td class="num">834</td><td class="num">42.2%</td>
+<td class="num">40.5%</td><td class="num">264</td>
+<td>Fix the cause first: check the line speed and open tickets, then offer a goodwill credit or a switch to card or UPI AutoPay. Test against a control group.</td></tr><tr><td><strong>New monthly customers</strong><br><small>Month-to-month, tenure 12 months or less</small></td>
+<td class="num">653</td><td class="num">42.7%</td>
+<td class="num">32.1%</td><td class="num">229</td>
+<td>Offer a discount for moving to a 12-month contract in the first year. Test this before rolling out.</td></tr><tr><td><strong>Settled monthly customers</strong><br><small>Month-to-month, tenure over 12 months</small></td>
+<td class="num">542</td><td class="num">17.7%</td>
+<td class="num">11.0%</td><td class="num">182</td>
+<td>Offer a loyalty upgrade or a plan review, not a discount, to move them onto a longer contract.</td></tr><tr><td><strong>New committed customers</strong><br><small>One or two year contract, tenure 12 months or less</small></td>
+<td class="num">508</td><td class="num">21.5%</td>
+<td class="num">12.5%</td><td class="num">155</td>
+<td>Check onboarding: installation, first bill and speed in the first months.</td></tr><tr><td><strong>Established committed customers</strong><br><small>One or two year contract, tenure over 12 months</small></td>
+<td class="num">463</td><td class="num">7.1%</td>
+<td class="num">3.8%</td><td class="num">152</td>
+<td>Low priority. Keep standard service messages and loyalty rewards.</td></tr></tbody></table>
+<p><small>* High-value = monthly charges of ₹899 or more. Actions are hypotheses: test each one against a control group before scaling it.</small></p>
+
+<h2>5. Edge cases: awkward records handled on purpose</h2>
+<p>The ten records in <code>edge_cases.csv</code> go through the same function as the real customers. Blank or impossible values are sent to <strong>Review</strong> and are never quietly scored as Low.</p>
+<table><thead><tr><th>Case</th><th>Description</th><th class="num">Points</th><th>Band</th><th>What the rules did, and whether it is sensible</th></tr></thead>
+<tbody><tr><td>EDGE-01</td><td>New customer, signed up last week</td>
+<td class="num">5</td><td><span class="chip c-medium">Medium</span></td>
+<td>New customer on a monthly plan. Medium: early-life risk, so an onboarding call fits.</td></tr><tr><td>EDGE-02</td><td>Long-time two-year customer with many tickets</td>
+<td class="num">4</td><td><span class="chip c-high">High</span></td>
+<td>Long-term customer with 9 tickets in 90 days. High by the override: an open problem.</td></tr><tr><td>EDGE-03</td><td>Every optional field blank</td>
+<td class="num">–</td><td><span class="chip c-review">Review</span></td>
+<td>Every optional field blank. Not scored. Scoring it Low would hide the gap.</td></tr><tr><td>EDGE-04</td><td>Speed far below plan, no tickets</td>
+<td class="num">3</td><td><span class="chip c-low">Low</span></td>
+<td>Slow speed, one late payment. Low: slow-speed customers with no other warning sign churn at about 21%, so the score does not overreact.</td></tr><tr><td>EDGE-05</td><td>Pays cash, late every month</td>
+<td class="num">7</td><td><span class="chip c-medium">Medium</span></td>
+<td>Cash, monthly, 12 late payments. Medium, one point below High. Check the late-payment count.</td></tr><tr><td>EDGE-06</td><td>Highest possible values</td>
+<td class="num">11</td><td><span class="chip c-high">High</span></td>
+<td>Every field at the top of its range. High. Tickets and late payments are far above the file maximum, so check the source.</td></tr><tr><td>EDGE-07</td><td>Usage fell 60% in the last two months</td>
+<td class="num">2</td><td><span class="chip c-low">Low</span></td>
+<td>Usage fell 60%. Scored Low: usage is not in the score. Review usage drops by hand.</td></tr><tr><td>EDGE-08</td><td>Perfect customer</td>
+<td class="num">0</td><td><span class="chip c-low">Low</span></td>
+<td>Long-term, no issues. Low: sensible.</td></tr><tr><td>EDGE-09</td><td>Contract label typed differently: &quot;M2M&quot;</td>
+<td class="num">13</td><td><span class="chip c-high">High</span></td>
+<td>Label &quot;M2M&quot; mapped to Month-to-month and logged. High: sensible.</td></tr><tr><td>EDGE-10</td><td>Negative tenure from a bad import</td>
+<td class="num">–</td><td><span class="chip c-review">Review</span></td>
+<td>Tenure of minus 3 months is impossible. Not scored. Fix the import.</td></tr></tbody></table>
+
+<h2>6. The 300-call plan and a pilot</h2>
+<ul>
+<li><strong>The list:</strong> all 187 High-risk customers, then the 113 highest-scoring Medium customers. Ties go to higher monthly charges, then to customer ID, so the list is the same every time.</li>
+<li><strong>The pilot:</strong> split the 300 at random. Call 150; leave 150 uncalled. Compare churn in both groups after three months.</li>
+<li><strong>The decision:</strong> roll out only if the called group stays clearly better. Re-score every month from the updated file.</li>
+</ul>
+
+<h2>7. Files in this repository</h2>
+<table class="files"><tbody>
+<tr><td><a href="03_segmentation_risk_score.ipynb">03_segmentation_risk_score.ipynb</a></td><td>Analysis notebook with outputs and explanations.</td></tr>
+<tr><td><a href="analysis.py">analysis.py</a></td><td>The rules, segments, validation and edge cases. Run it to reproduce every number here.</td></tr>
+<tr><td><a href="risk_score_builder.xlsx">risk_score_builder.xlsx</a></td><td>Rules, bands, validation and edge cases in the workbook format.</td></tr>
+<tr><td><a href="recommendation_memo.docx">recommendation_memo.docx</a></td><td>One-page recommendation memo.</td></tr>
+<tr><td><a href="outputs/scored_customers.csv">outputs/scored_customers.csv</a></td><td>Every customer with points, band, segment and rule breakdown.</td></tr>
+<tr><td><a href="outputs/segment_table.csv">outputs/segment_table.csv</a></td><td>Segment table.</td></tr>
+<tr><td><a href="outputs/validation.csv">outputs/validation.csv</a></td><td>Churn by band.</td></tr>
+<tr><td><a href="outputs/rule_evidence.csv">outputs/rule_evidence.csv</a></td><td>Churn with and without each rule.</td></tr>
+<tr><td><a href="outputs/edge_cases_scored.csv">outputs/edge_cases_scored.csv</a></td><td>The ten edge cases, scored.</td></tr>
+</tbody></table>
+<p><small>Reproduce: <code>pip install pandas numpy</code>, then <code>python analysis.py</code>. Same inputs always give identical outputs.</small></p>
+
+</div></body></html>
